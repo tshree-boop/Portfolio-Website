@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Dostt · First Conversation Guarantee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#7C3AED;
+    --purple-2:#9F67FF;
+    --deep:#2D1B69;
+    --deep-2:#1B1140;
+    --tint:#F3F0FF;
+    --ink:#1c1530;
+    --muted:#8a82a6;
+    --line:#ece7fb;
+    --good:#19c37d;
+    --warn:#ff8a3d;
+    --shadow:0 18px 40px -18px rgba(124,58,237,.45);
+    --card-radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Poppins',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, #3a2585 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 110%, #5b34c9 0%, transparent 50%),
+      #0f0a24;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100dvh;padding:18px;
+  }
+
+  /* phone frame */
+  .phone{
+    width:100%;max-width:392px;height:min(820px,94dvh);
+    background:#fff;border-radius:38px;position:relative;overflow:hidden;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,.6), 0 0 0 9px #14102b, 0 0 0 11px #2c2350;
+    display:flex;flex-direction:column;
+  }
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:140px;height:26px;background:#14102b;border-radius:0 0 16px 16px;z-index:60}
+
+  /* generic screen */
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;opacity:0;transition:opacity .32s ease}
+  .screen.active{display:flex;opacity:1}
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .pad{padding:22px 20px}
+
+  /* status bar */
+  .statusbar{height:46px;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 26px 6px;font-size:13px;font-weight:600;flex:0 0 auto;z-index:20}
+  .statusbar .r{display:flex;gap:6px;align-items:center;font-size:12px}
+
+  .on-purple{color:#fff}
+  .on-purple .statusbar{color:#fff}
+
+  /* gradients */
+  .grad{background:linear-gradient(160deg,var(--purple) 0%, #6a2fd6 45%, var(--deep) 100%)}
+  .grad-soft{background:linear-gradient(160deg,#8b4ff0,#2D1B69)}
+
+  /* buttons */
+  .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    border:none;border-radius:16px;padding:16px;font-family:inherit;font-weight:700;
+    font-size:15.5px;cursor:pointer;transition:transform .12s ease, box-shadow .2s ease}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,#8b4ff0,#7C3AED);color:#fff;box-shadow:var(--shadow)}
+  .btn-light{background:#fff;color:var(--purple)}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.32)}
+  .btn-outline{background:var(--tint);color:var(--purple);border:1.5px solid var(--line)}
+  .btn-sm{padding:11px 14px;font-size:13.5px;border-radius:13px;width:auto}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);
+    color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+  .pill-guarantee{display:inline-flex;align-items:center;gap:7px;background:rgba(25,195,125,.14);
+    color:#0b8f5a;border:1px solid rgba(25,195,125,.3);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px}
+
+  /* logo */
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:22px;letter-spacing:-.5px}
+  .ghost-mark{width:34px;height:34px;border-radius:11px;background:#fff;display:grid;place-items:center;color:var(--purple);font-size:20px}
+
+  h1{font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.6px}
+  h2{font-size:20px;font-weight:700;letter-spacing:-.3px}
+  .lead{font-size:15px;line-height:1.5}
+  .muted{color:var(--muted)}
+  .center{text-align:center}
+
+  /* WELCOME */
+  .hero-ghost{width:124px;height:124px;border-radius:38px;margin:6px auto 0;
+    background:linear-gradient(135deg,#fff,#efe9ff);display:grid;place-items:center;
+    box-shadow:0 24px 50px -16px rgba(0,0,0,.5);position:relative}
+  .hero-ghost .face{font-size:62px}
+  .blob{position:absolute;border-radius:50%;filter:blur(8px);opacity:.5}
+  .promise-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    border-radius:18px;padding:14px 15px;display:flex;gap:12px;align-items:center}
+  .promise-card .ic{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+
+  /* HOME */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 12px}
+  .wallet{display:flex;align-items:center;gap:7px;background:var(--tint);border:1px solid var(--line);
+    padding:7px 13px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink)}
+  .free-banner{background:linear-gradient(120deg,#19c37d,#0fae9c);border-radius:18px;color:#fff;
+    padding:15px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 26px -14px rgba(15,174,156,.7)}
+  .free-banner .big{font-size:26px}
+  .section-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin:18px 4px 10px;display:flex;align-items:center;gap:7px}
+
+  .listener{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--line);
+    border-radius:18px;padding:12px;margin-bottom:11px;box-shadow:0 8px 20px -16px rgba(45,27,105,.5);cursor:pointer;transition:transform .12s}
+  .listener:active{transform:scale(.985)}
+  .ava{width:56px;height:56px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;font-size:27px;color:#fff;position:relative}
+  .dot{position:absolute;right:-2px;bottom:-2px;width:15px;height:15px;border-radius:50%;border:2.5px solid #fff;background:var(--good)}
+  .dot.busy{background:var(--warn)}
+  .l-meta{flex:1;min-width:0}
+  .l-name{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:6px}
+  .l-sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .l-rate{font-size:12px;font-weight:700;color:var(--purple);background:var(--tint);padding:3px 9px;border-radius:999px}
+  .verstar{color:#19c37d;font-size:13px}
+
+  /* CONNECTING / CALL */
+  .calling-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+  .pulse{width:128px;height:128px;border-radius:40px;display:grid;place-items:center;font-size:60px;color:#fff;position:relative}
+  .ring{position:absolute;inset:0;border-radius:40px;border:2px solid rgba(255,255,255,.5);animation:ring 1.8s ease-out infinite}
+  @keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+  .wave{display:flex;gap:5px;align-items:flex-end;height:40px}
+  .wave i{width:5px;background:rgba(255,255,255,.85);border-radius:3px;animation:wv 1s ease-in-out infinite}
+  @keyframes wv{0%,100%{height:9px}50%{height:38px}}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;color:#fff}
+  .demo-controls{display:flex;gap:10px;width:100%}
+
+  /* SUCCESS */
+  .burst{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;margin:0 auto;
+    background:linear-gradient(135deg,#19c37d,#0fae9c);color:#fff;box-shadow:0 18px 40px -14px rgba(25,195,125,.7)}
+  .stars{display:flex;gap:8px;justify-content:center;font-size:34px;cursor:pointer}
+  .star{color:#e3ddf5;transition:transform .12s}
+  .star.on{color:#ffc83d}
+  .star:active{transform:scale(1.2)}
+  .info-row{display:flex;align-items:center;gap:11px;background:var(--tint);border-radius:14px;padding:13px 14px;margin-top:10px}
+  .info-row .ic{width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:17px;flex:0 0 auto;color:var(--purple)}
+
+  /* RECOVERY */
+  .recover-head{background:linear-gradient(160deg,#ff8a3d,#ff6a88);color:#fff;padding:26px 20px 22px;text-align:center}
+  .refund-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);
+    border:1px solid rgba(255,255,255,.4);padding:9px 15px;border-radius:999px;font-weight:700;font-size:14px;margin-top:12px}
+  .opt-card{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);
+    border-radius:18px;padding:15px;cursor:pointer;transition:transform .12s,border-color .2s;margin-bottom:12px}
+  .opt-card:active{transform:scale(.985)}
+  .opt-card.dia{border-color:#d9c8ff;background:linear-gradient(120deg,#faf7ff,#f3edff)}
+  .opt-ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:25px;color:#fff;flex:0 0 auto}
+  .opt-meta{flex:1}
+  .opt-meta b{font-size:15.5px}
+  .opt-meta p{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+  .arrow{color:var(--muted);font-size:20px}
+
+  /* DIA CHAT */
+  .chat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.15)}
+  .chat-ava{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#fff,#e9dcff);display:grid;place-items:center;font-size:23px;color:var(--purple)}
+  .chat-body{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:11px;
+    background:linear-gradient(180deg,#1d1340,#241657)}
+  .bubble{max-width:80%;padding:12px 15px;border-radius:18px;font-size:14.5px;line-height:1.45;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .bubble.dia{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:6px}
+  .bubble.me{align-self:flex-end;background:linear-gradient(135deg,#8b4ff0,#7C3AED);color:#fff;border-bottom-right-radius:6px}
+  .typing{align-self:flex-start;background:#fff;border-radius:18px;padding:13px 16px;display:flex;gap:5px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#c3b6e6;animation:tp 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes tp{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;background:#1d1340}
+  .quick button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:9px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .quick button:active{transform:scale(.95)}
+
+  /* COMEBACK */
+  .token{width:150px;height:150px;margin:6px auto 0;border-radius:30px;position:relative;
+    background:linear-gradient(135deg,#ffd56b,#ff9d3d);display:grid;place-items:center;
+    box-shadow:0 22px 44px -16px rgba(255,157,61,.7);color:#3a2585}
+  .token .v{font-size:60px}
+  .streak{display:flex;gap:9px;justify-content:center;margin-top:6px}
+  .streak .d{width:38px;height:46px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:#cbbff0}
+  .streak .d.done{background:linear-gradient(160deg,#19c37d,#0fae9c);color:#fff;border:none}
+  .streak .d.today{background:rgba(255,255,255,.22);border:1.5px solid #fff;color:#fff}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 16px;color:#fff}
+  .switch{width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.25);position:relative;cursor:pointer;transition:background .2s}
+  .switch.on{background:#19c37d}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch.on::after{left:23px}
+
+  /* credit */
+  .credit{padding:11px;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);
+    border-top:1px solid var(--line);flex:0 0 auto;background:#fff}
+  .credit.on-dark{background:transparent;color:rgba(255,255,255,.65);border-top-color:rgba(255,255,255,.12)}
+  .credit b{color:var(--purple)}
+  .credit.on-dark b{color:#c4aaff}
+
+  /* PM notes */
+  .pm-toggle{position:absolute;top:54px;right:14px;z-index:55;background:rgba(20,16,43,.7);color:#fff;
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;font-family:inherit;font-size:11px;font-weight:600;
+    padding:6px 11px;cursor:pointer;backdrop-filter:blur(6px)}
+  .pm-note{display:none;margin:12px 4px 0;background:#fffbe9;border:1px dashed #e9c84a;border-radius:14px;
+    padding:11px 13px;font-size:12px;line-height:1.45;color:#7a5d00}
+  .pm-note.on-dark{background:rgba(255,221,87,.12);border-color:rgba(255,221,87,.5);color:#ffe28a}
+  body.pm .pm-note{display:block}
+  .pm-note b{font-weight:700}
+
+  .spacer{height:6px}
+  .gap{display:flex;flex-direction:column;gap:11px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="notch"></div>
+  <button class="pm-toggle" onclick="document.body.classList.toggle('pm')">ⓘ PM notes</button>
+
+  <!-- ===================== WELCOME ===================== -->
+  <section class="screen active on-purple grad" id="s-welcome">
+    <div class="statusbar"><span>9:41</span><span class="r">●●●● &nbsp;5G &nbsp;🔋</span></div>
+    <div class="scroll">
+      <div class="pad" style="display:flex;flex-direction:column;min-height:100%;gap:18px">
+        <div class="logo" style="color:#fff"><span class="ghost-mark">☻</span>dostt</div>
+
+        <div class="center" style="margin-top:14px">
+          <div class="hero-ghost">
+            <div class="blob" style="width:60px;height:60px;background:#ff9d3d;top:-12px;left:-12px"></div>
+            <div class="blob" style="width:50px;height:50px;background:#7C3AED;bottom:-8px;right:-10px"></div>
+            <div class="face">😊</div>
+          </div>
+        </div>
+
+        <div class="center" style="color:#fff;margin-top:4px">
+          <span class="chip" style="margin-bottom:14px">🇮🇳 Real people. Real conversations.</span>
+          <h1>Your first conversation<br>is <span style="color:#ffd56b">on us</span> — guaranteed.</h1>
+          <p class="lead" style="opacity:.9;margin-top:12px">Talk to someone who actually listens. If the call doesn't land, we make it right — instantly. No coins wasted.</p>
+        </div>
+
+        <div class="gap" style="margin-top:6px">
+          <div class="promise-card" style="color:#fff"><div class="ic">🎁</div><div><b>Free first conversation</b><div style="font-size:12.5px;opacity:.85">Try before you ever spend a rupee.</div></div></div>
+          <div class="promise-card" style="color:#fff"><div class="ic">🛡️</div><div><b>Coins protected</b><div style="font-size:12.5px;opacity:.85">Bad call? Coins refunded automatically.</div></div></div>
+          <div class="promise-card" style="color:#fff"><div class="ic">💜</div><div><b>Never left alone</b><div style="font-size:12.5px;opacity:.85">Dia, your AI companion, steps in anytime.</div></div></div>
+        </div>
+
+        <div class="pm-note on-dark"><b>PM:</b> The promise is shown <b>before</b> any OTP/coin ask. We sell trust first, monetize later. Metric: install→first-session start rate.</div>
+
+        <div style="flex:1"></div>
+        <button class="btn btn-light" onclick="go('home')">Claim my free conversation →</button>
+      </div>
+    </div>
+    <div class="credit on-dark">Dostt prototype · <b>First Conversation Guarantee</b> · by Vipin Kumar</div>
+  </section>
+
+  <!-- ===================== HOME ===================== -->
+  <section class="screen active" id="s-home" style="display:none">
+    <div class="statusbar" style="color:var(--ink)"><span>9:41</span><span class="r">●●●● 5G 🔋</span></div>
+    <div class="topbar">
+      <div class="logo" style="color:var(--purple);font-size:20px"><span class="ghost-mark" style="background:var(--purple);color:#fff;width:30px;height:30px;font-size:17px">☻</span>dostt</div>
+      <div class="wallet">🪙 <span id="coinBal">25</span> <span style="color:var(--muted);font-weight:600;font-size:12px">free</span></div>
+    </div>
+    <div class="scroll">
+      <div class="pad" style="padding-top:6px">
+        <div class="free-banner">
+          <div class="big">🎁</div>
+          <div><b style="font-size:15px">25 free coins added</b><div style="font-size:12.5px;opacity:.92">Enough for your guaranteed first conversation.</div></div>
+        </div>
+
+        <div class="pm-note"><b>PM:</b> Value is fronted with house coins so trust is built <b>before</b> the purchase prompt. Metric: successful-first-conversation rate, coin-conversion confidence.</div>
+
+        <div class="section-title">💜 Listeners online now <span class="pill-guarantee" style="margin-left:auto">🛡️ Guaranteed</span></div>
+
+        <div class="listener" onclick="startCall('Anjali','#ff7eb3','outcome-fail')">
+          <div class="ava" style="background:linear-gradient(135deg,#ff7eb3,#ff5e8a)">👩<span class="dot"></span></div>
+          <div class="l-meta">
+            <div class="l-name">Anjali <span class="verstar">✔</span></div>
+            <div class="l-sub">Hindi · Friendly listener · ⭐ 4.8</div>
+          </div>
+          <div class="l-rate">2 🪙/min</div>
+        </div>
+
+        <div class="listener" onclick="startCall('Rahul','#5ea0ff','outcome-good')">
+          <div class="ava" style="background:linear-gradient(135deg,#5ea0ff,#3f6fff)">🧑<span class="dot"></span></div>
+          <div class="l-meta">
+            <div class="l-name">Rahul <span class="verstar">✔</span></div>
+            <div class="l-sub">Hindi · Motivation talks · ⭐ 4.9</div>
+          </div>
+          <div class="l-rate">2 🪙/min</div>
+        </div>
+
+        <div class="listener" onclick="startCall('Meera','#9f67ff','outcome-good')">
+          <div class="ava" style="background:linear-gradient(135deg,#9f67ff,#7C3AED)">👧<span class="dot busy"></span></div>
+          <div class="l-meta">
+            <div class="l-name">Meera <span class="verstar">✔</span></div>
+            <div class="l-sub">Bengali · Late-night talks · ⭐ 4.7</div>
+          </div>
+          <div class="l-rate">3 🪙/min</div>
+        </div>
+
+        <div class="opt-card dia" onclick="go('dia');seedDia()" style="margin-top:4px">
+          <div class="opt-ic" style="background:linear-gradient(135deg,#9f67ff,#7C3AED)">💜</div>
+          <div class="opt-meta"><b>Talk to Dia</b><p>Your AI companion — always online, never a wait.</p></div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="center muted" style="font-size:12px;margin-top:6px">Tap <b>Anjali</b> to see the guarantee rescue a dropped call.</div>
+      </div>
+    </div>
+    <div class="credit">Built by <b>Vipin Kumar</b> · Dostt take-home</div>
+  </section>
+
+  <!-- ===================== CONNECTING / CALL ===================== -->
+  <section class="screen on-purple grad-soft" id="s-call">
+    <div class="statusbar"><span>9:41</span><span class="r">●●●● 5G 🔋</span></div>
+    <div class="calling-wrap">
+      <div id="callState" style="text-align:center;color:#fff">
+        <div class="chip" id="callChip" style="margin-bottom:18px">Connecting…</div>
+      </div>
+      <div class="pulse" id="callAva" style="background:linear-gradient(135deg,#ff7eb3,#ff5e8a)">
+        <div class="ring"></div><div class="ring" style="animation-delay:.9s"></div>👩
+      </div>
+      <div style="text-align:center;color:#fff">
+        <div style="font-size:22px;font-weight:700" id="callName">Anjali</div>
+        <div id="callStatus" style="opacity:.85;font-size:14px;margin-top:4px">Ringing…</div>
+      </div>
+      <div class="wave" id="callWave" style="visibility:hidden">
+        <i style="animation-delay:0s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.5s"></i>
+      </div>
+      <div class="timer" id="callTimer" style="visibility:hidden">00:00</div>
+
+      <div class="pm-note on-dark" style="max-width:300px">PM: A live timer + waveform makes the connection feel real. We watch <b>call-completion rate</b> for new users here — the drop-off cliff.</div>
+    </div>
+    <div class="pad demo-controls" id="callDemo" style="visibility:hidden">
+      <button class="btn btn-ghost" onclick="dropCall()">Simulate drop ✕</button>
+      <button class="btn btn-light" onclick="goodCall()">End — great call 😊</button>
+    </div>
+    <div class="credit on-dark">Vipin Kumar · Dostt</div>
+  </section>
+
+  <!-- ===================== SUCCESS ===================== -->
+  <section class="screen" id="s-success">
+    <div class="statusbar" style="color:var(--ink)"><span>9:41</span><span class="r">●●●● 5G 🔋</span></div>
+    <div class="scroll"><div class="pad center" style="display:flex;flex-direction:column;min-height:100%">
+      <div style="height:8px"></div>
+      <div class="burst">🎉</div>
+      <h2 style="margin-top:16px">That felt good, right?</h2>
+      <p class="muted lead" style="margin-top:6px">You just had your first real conversation on Dostt.</p>
+
+      <div style="margin-top:20px">
+        <p style="font-weight:600;font-size:14px;margin-bottom:10px">How was your call with <span id="succName">Rahul</span>?</p>
+        <div class="stars" id="stars">
+          <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+        </div>
+      </div>
+
+      <div class="info-row" style="text-align:left"><div class="ic">🪙</div><div><b style="font-size:14px">6 coins used · 19 left</b><div class="muted" style="font-size:12px">You only pay for conversations that land.</div></div></div>
+      <div class="info-row" style="text-align:left"><div class="ic">🎟️</div><div><b style="font-size:14px">Free reconnect saved for tomorrow</b><div class="muted" style="font-size:12px">Come back to talk to <span id="succName2">Rahul</span> free.</div></div></div>
+
+      <div class="pm-note" style="text-align:left"><b>PM:</b> Success ends by <b>banking a reason to return</b> (free reconnect = D1 hook) and reinforcing fair billing. Metrics: D1 retention, repeat-call attempts.</div>
+
+      <div style="flex:1;min-height:14px"></div>
+      <div class="gap">
+        <button class="btn btn-primary" onclick="go('comeback')">Save my streak →</button>
+        <button class="btn btn-outline" onclick="go('home')">Back to home</button>
+      </div>
+    </div></div>
+    <div class="credit">Built by <b>Vipin Kumar</b></div>
+  </section>
+
+  <!-- ===================== RECOVERY (THE GUARANTEE) ===================== -->
+  <section class="screen" id="s-recover">
+    <div class="recover-head">
+      <div class="statusbar" style="height:36px;color:#fff"><span>9:41</span><span class="r">●●●● 5G 🔋</span></div>
+      <div style="font-size:40px">🛟</div>
+      <h2 style="color:#fff;margin-top:6px">That didn't go as planned.</h2>
+      <p style="opacity:.95;font-size:13.5px;margin-top:4px">The call with <span id="failName">Anjali</span> dropped. That's on us — not you.</p>
+      <div class="refund-badge">🪙 +6 coins refunded automatically</div>
+    </div>
+    <div class="scroll"><div class="pad">
+      <p style="font-weight:700;font-size:15px;margin-bottom:4px">Let's get you a real conversation — right now.</p>
+      <p class="muted" style="font-size:13px;margin-bottom:16px">Pick whatever feels right. You won't be left hanging.</p>
+
+      <div class="opt-card" onclick="startCall('Rahul','#5ea0ff','outcome-good')">
+        <div class="opt-ic" style="background:linear-gradient(135deg,#5ea0ff,#3f6fff)">⚡</div>
+        <div class="opt-meta"><b>Instantly reconnect</b><p>Rahul is online now · ⭐ 4.9 · usually answers in 5s</p></div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="opt-card dia" onclick="go('dia');seedDia()">
+        <div class="opt-ic" style="background:linear-gradient(135deg,#9f67ff,#7C3AED)">💜</div>
+        <div class="opt-meta"><b>Talk to Dia now</b><p>Your AI companion. No wait, no awkward silence — start talking this second.</p></div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="pm-note"><b>PM:</b> The blame screen is replaced by a <b>recovery screen</b>. Coins refunded on the spot (trust), and Dia converts a supply gap into a kept promise. Metric: failed-session recovery rate, coin-conversion confidence.</div>
+    </div></div>
+    <div class="credit">Built by <b>Vipin Kumar</b></div>
+  </section>
+
+  <!-- ===================== DIA ===================== -->
+  <section class="screen on-purple" id="s-dia" style="background:#1d1340">
+    <div class="statusbar"><span>9:41</span><span class="r">●●●● 5G 🔋</span></div>
+    <div class="chat-head">
+      <button class="btn-sm btn-ghost" style="width:auto;padding:8px 12px" onclick="go('home')">‹</button>
+      <div class="chat-ava">💜</div>
+      <div style="flex:1;color:#fff"><div style="font-weight:700;font-size:16px">Dia</div><div style="font-size:12px;color:#19c37d">● Always online</div></div>
+      <button class="btn-sm btn-light" style="width:auto;padding:8px 14px;margin-right:88px" onclick="go('comeback')">Done</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="pm-note on-dark" style="margin:0 14px 8px">PM: Dia keeps the user <b>inside a conversation</b> when humans aren't available (24h listener onboarding, M/F supply asymmetry). Metric: session continuation rate, avg sessions/user.</div>
+    <div class="quick" id="quickReplies"></div>
+    <div class="credit on-dark">Dia · companion fallback · Vipin Kumar</div>
+  </section>
+
+  <!-- ===================== COMEBACK ===================== -->
+  <section class="screen on-purple grad" id="s-comeback">
+    <div class="statusbar"><span>9:41</span><span class="r">●●●● 5G 🔋</span></div>
+    <div class="scroll"><div class="pad center" style="display:flex;flex-direction:column;min-height:100%;color:#fff">
+      <div style="height:4px"></div>
+      <span class="chip" style="margin:0 auto 14px">🔥 Day 1 complete</span>
+      <div class="token"><div class="v">🎟️</div></div>
+      <h1 style="font-size:24px;margin-top:18px">Come back tomorrow,<br>your reconnect is <span style="color:#ffd56b">free</span></h1>
+      <p class="lead" style="opacity:.9;margin-top:10px">We saved a free conversation for you. Keep your streak alive and unlock bonus coins.</p>
+
+      <div class="streak">
+        <div class="d done">Day1<br>✓</div>
+        <div class="d today">Day2<br>🎟️</div>
+        <div class="d">Day3<br>+10</div>
+        <div class="d">Day4<br>🪙</div>
+        <div class="d">Day5<br>🎁</div>
+      </div>
+
+      <div class="toggle-row" style="margin-top:22px">
+        <div style="text-align:left"><b style="font-size:14px">Remind me tomorrow</b><div style="font-size:12px;opacity:.8">A gentle nudge at 8 PM</div></div>
+        <div class="switch on" id="remind" onclick="this.classList.toggle('on')"></div>
+      </div>
+
+      <div class="pm-note on-dark" style="text-align:left"><b>PM:</b> This is the explicit <b>D1-return engine</b>: a banked free reconnect + streak + opt-in reminder. Primary metric: <b>D1 retention</b>; secondary: repeat session rate.</div>
+
+      <div style="flex:1;min-height:16px"></div>
+      <button class="btn btn-light" onclick="resetDemo()">Finish demo · restart ↺</button>
+    </div></div>
+    <div class="credit on-dark">Dostt · First Conversation Guarantee · by <b>Vipin Kumar</b></div>
+  </section>
+
+</div>
+
+<script>
+  const screens = ['welcome','home','call','success','recover','dia','comeback'];
+  function go(id){
+    screens.forEach(s=>{
+      const el=document.getElementById('s-'+s);
+      const on = (s===id);
+      el.classList.toggle('active',on);
+      el.style.display = on ? 'flex':'none';
+    });
+    document.querySelector('#s-'+id+' .scroll')?.scrollTo(0,0);
+    const body=document.getElementById('s-'+id+' .chat-body');
+  }
+
+  // ---- CALL FLOW ----
+  let timerInt=null, callOutcome='outcome-good';
+  function startCall(name,color,outcome){
+    callOutcome=outcome;
+    go('call');
+    document.getElementById('callName').textContent=name;
+    document.getElementById('succName').textContent=name;
+    document.getElementById('succName2').textContent=name;
+    document.getElementById('failName').textContent=name;
+    const ava=document.getElementById('callAva');
+    ava.style.background='linear-gradient(135deg,'+color+','+color+')';
+    ava.innerHTML='<div class="ring"></div><div class="ring" style="animation-delay:.9s"></div>'+(name==='Anjali'?'👩':name==='Meera'?'👧':'🧑');
+    // reset visuals
+    document.getElementById('callChip').textContent='Connecting…';
+    document.getElementById('callStatus').textContent='Ringing…';
+    document.getElementById('callWave').style.visibility='hidden';
+    document.getElementById('callTimer').style.visibility='hidden';
+    document.getElementById('callDemo').style.visibility='hidden';
+    clearInterval(timerInt);
+
+    setTimeout(()=>{
+      if(document.getElementById('s-call').style.display==='none') return;
+      document.getElementById('callChip').textContent='Connected';
+      document.getElementById('callStatus').textContent='In conversation';
+      document.getElementById('callWave').style.visibility='visible';
+      document.getElementById('callTimer').style.visibility='visible';
+      document.getElementById('callDemo').style.visibility='visible';
+      let s=0;
+      timerInt=setInterval(()=>{
+        s++; const m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0');
+        document.getElementById('callTimer').textContent=m+':'+ss;
+        if(callOutcome==='outcome-fail' && s===3){ dropCall(); }
+      },1000);
+    },2600);
+  }
+  function dropCall(){ clearInterval(timerInt); go('recover'); }
+  function goodCall(){ clearInterval(timerInt); setRating(0); go('success'); }
+
+  // ---- RATING ----
+  const stars=[...document.querySelectorAll('#stars .star')];
+  function setRating(v){ stars.forEach(st=>st.classList.toggle('on', +st.dataset.v<=v)); }
+  stars.forEach(st=>st.addEventListener('click',()=>setRating(+st.dataset.v)));
+
+  // ---- DIA CHAT ----
+  const chatBody=document.getElementById('chatBody');
+  const quick=document.getElementById('quickReplies');
+  const diaScript={
+    start:["Hey Vipin 👋 I'm Dia. I'm really glad you're here.","No pressure at all — what's on your mind right now?"],
+    replies:{
+      "I had a rough day":["I'm sorry it's been heavy 💜 You don't have to carry it alone.","What was the hardest part of today?"],
+      "Just feeling lonely":["That feeling is so real, and reaching out took courage.","I'm right here. Tell me one small thing that happened today?"],
+      "Bad call earlier":["Ugh, that's frustrating — and not your fault at all.","The next human listener is usually quick. Want me to line one up while we chat?"],
+      "Tell me something nice":["You showed up for yourself today by opening this app — that counts for a lot. ✨","Want a tiny challenge? Text one person you've been meaning to. I'll cheer you on."]
+    }
+  };
+  function addBubble(text,who){
+    const b=document.createElement('div');
+    b.className='bubble '+who; b.textContent=text;
+    chatBody.appendChild(b); chatBody.scrollTop=chatBody.scrollHeight;
+  }
+  function typing(cb){
+    const t=document.createElement('div'); t.className='typing'; t.innerHTML='<i></i><i></i><i></i>';
+    chatBody.appendChild(t); chatBody.scrollTop=chatBody.scrollHeight;
+    setTimeout(()=>{ t.remove(); cb(); },900);
+  }
+  function seedDia(){
+    chatBody.innerHTML='';
+    diaScript.start.forEach((m,i)=> setTimeout(()=>addBubble(m,'dia'), 300+i*700));
+    renderQuick();
+  }
+  function renderQuick(){
+    quick.innerHTML='';
+    Object.keys(diaScript.replies).forEach(q=>{
+      const b=document.createElement('button'); b.textContent=q;
+      b.onclick=()=>{
+        addBubble(q,'me');
+        typing(()=> diaScript.replies[q].forEach((m,i)=> setTimeout(()=>addBubble(m,'dia'), i*700)));
+      };
+      quick.appendChild(b);
+    });
+  }
+
+  // ---- RESET ----
+  function resetDemo(){ setRating(0); go('welcome'); }
+</script>
+</body>
+</html>

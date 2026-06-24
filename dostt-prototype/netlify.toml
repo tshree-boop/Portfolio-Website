@@ -1,0 +1,6 @@
+# Netlify config for the Dostt prototype.
+# In the Netlify UI set "Base directory" to: dostt-prototype
+# Then these settings publish the folder as a static site (no build step).
+[build]
+  publish = "."
+  command = ""
